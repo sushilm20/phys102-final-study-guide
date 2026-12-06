@@ -149,7 +149,9 @@ function ChapterSection({ ch }) {
             <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-sage dark:bg-sagelight" />
             <span>
               {c.label && (
-                <span className="font-semibold text-ink dark:text-parch">{c.label}: </span>
+                <span className="font-semibold text-ink dark:text-parch">
+                  <MathTex text={c.label + ":"} />{" "}
+                </span>
               )}
               <MathTex text={c.text} />
             </span>
