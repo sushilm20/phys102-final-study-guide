@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import Math from "./Math";
+import MathTex from "./Math";
 import {
   EXAM_INTEL,
   CHECKLIST,
@@ -87,7 +87,7 @@ function PracticeItem({ q, a, note, index }) {
         <span className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-sagesoft text-xs font-bold text-sagedeep dark:bg-sagedark dark:text-sagepale">
           {index + 1}
         </span>
-        <Math text={q} />
+        <MathTex text={q} />
       </p>
       <button
         onClick={() => setShow((s) => !s)}
@@ -98,10 +98,10 @@ function PracticeItem({ q, a, note, index }) {
       {show && (
         <div className="mt-3 rounded-lg bg-sagesoft px-3 py-2 text-[15px] leading-relaxed dark:bg-sagedark">
           <span className="font-semibold text-sagedeep dark:text-sagepale">Answer: </span>
-          <Math text={a} />
+          <MathTex text={a} />
           {note && (
             <span className="ml-1 text-muted dark:text-ash">
-              <Math text={note} />
+              <MathTex text={note} />
             </span>
           )}
         </div>
@@ -128,14 +128,14 @@ function ChapterSection({ ch }) {
           Big idea
         </p>
         <p className="mt-1 text-[15px] leading-relaxed">
-          <Math text={ch.bigIdea} />
+          <MathTex text={ch.bigIdea} />
         </p>
       </div>
 
       {ch.scopeNote && (
         <div className="mt-4 rounded-xl border-l-4 border-brick bg-bricksoft px-4 py-3 dark:bg-brickdark">
           <p className="text-[15px] leading-relaxed text-ink dark:text-parch">
-            <Math text={ch.scopeNote} />
+            <MathTex text={ch.scopeNote} />
           </p>
         </div>
       )}
@@ -151,7 +151,7 @@ function ChapterSection({ ch }) {
               {c.label && (
                 <span className="font-semibold text-ink dark:text-parch">{c.label}: </span>
               )}
-              <Math text={c.text} />
+              <MathTex text={c.text} />
             </span>
           </li>
         ))}
@@ -174,7 +174,7 @@ function ChapterSection({ ch }) {
                 <tr key={i} className="border-t border-sandline dark:border-coalline">
                   {row.map((cell, j) => (
                     <td key={j} className="px-3 py-2 align-top">
-                      <Math text={cell} />
+                      <MathTex text={cell} />
                     </td>
                   ))}
                 </tr>
@@ -191,12 +191,12 @@ function ChapterSection({ ch }) {
         >
           <p className="font-display text-lg font-semibold text-ink dark:text-parch">{ex.title}</p>
           <p className="mt-1 text-[15px] leading-relaxed">
-            <Math text={ex.problem} />
+            <MathTex text={ex.problem} />
           </p>
           <ol className="mt-2 list-decimal space-y-1 pl-5 text-[15px] leading-relaxed">
             {ex.steps.map((s, j) => (
               <li key={j}>
-                <Math text={s} />
+                <MathTex text={s} />
               </li>
             ))}
           </ol>
@@ -210,7 +210,7 @@ function ChapterSection({ ch }) {
         <ul className="mt-1 space-y-1 text-[15px] leading-relaxed">
           {ch.traps.map((t, i) => (
             <li key={i}>
-              <Math text={t} />
+              <MathTex text={t} />
             </li>
           ))}
         </ul>
@@ -440,7 +440,7 @@ export default function App() {
                                 : "text-ink dark:text-parch"
                             }
                           >
-                            <Math text={item} />
+                            <MathTex text={item} />
                           </span>
                         </label>
                       </li>
@@ -617,7 +617,7 @@ export default function App() {
                       {row.topic}
                     </td>
                     <td className="px-4 py-3 leading-relaxed">
-                      <Math text={row.formulas} />
+                      <MathTex text={row.formulas} />
                     </td>
                   </tr>
                 ))}
@@ -634,7 +634,7 @@ export default function App() {
               <li key={i} className="flex gap-2 text-[15px] leading-relaxed">
                 <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber" />
                 <span>
-                  <Math text={t} />
+                  <MathTex text={t} />
                 </span>
               </li>
             ))}
