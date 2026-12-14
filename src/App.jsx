@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import MathTex from "./Math";
 import {
   EXAM_INTEL,
@@ -21,7 +21,9 @@ import {
 const CHECK_KEY = "phys102-checklist-v1";
 const THEME_KEY = "phys102-theme-v1";
 
-function useChecklist() {
+const ANIMALS=["Fox","Owl","Panda","Koala","Otter","Lynx","Heron","Mole","Crane","Wren","Bison","Gecko"];
+function anonName(){let n=localStorage.getItem("phys102-anonName");if(!n){n="Anonymous "+ANIMALS[Math.floor(Math.random()*ANIMALS.length)];localStorage.setItem("phys102-anonName",n);}return n;}
+function useChecklist(me) {
   const total = useMemo(() => CHECKLIST.reduce((n, g) => n + g.items.length, 0), []);
   const [checked, setChecked] = useState(() => {
     try {
@@ -37,11 +39,20 @@ function useChecklist() {
   });
   useEffect(() => {
     try {
-      localStorage.setItem(CHECK_KEY, JSON.stringify(checked));
+      localStorage.setItem(me ? CHECK_KEY + ":" + me.login : CHECK_KEY, JSON.stringify(checked));
     } catch {
       /* ignore */
     }
-  }, [checked]);
+    if (me) fetch("/api/progress",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({progress:{checked}})}).catch(()=>{});
+  }, [checked, me]);
+  useEffect(() => {
+    if (!me) return;
+    try {
+      const raw = localStorage.getItem(CHECK_KEY + ":" + me.login);
+      if (raw) { const arr = JSON.parse(raw); if (Array.isArray(arr) && arr.length === total) setChecked((c)=>c.map((v,i)=>v||arr[i])); }
+    } catch { /* ignore */ }
+    fetch("/api/progress").then(r=>r.json()).then(d=>{const arr=d.progress?.checked;if(Array.isArray(arr)&&arr.length===total)setChecked((c)=>c.map((v,i)=>v||arr[i]));}).catch(()=>{});
+  }, [me, total]);
   const toggle = (i) => setChecked((c) => c.map((v, j) => (j === i ? !v : v)));
   const done = checked.filter(Boolean).length;
   return { checked, toggle, done, total, reset: () => setChecked(Array(total).fill(false)) };
@@ -242,7 +253,16 @@ function ChapterSection({ ch }) {
 }
 
 export default function App() {
-  const { checked, toggle, done, total, reset } = useChecklist();
+  const [me, setMe] = useState(null);
+  const [presence, setPresence] = useState([]);
+  useEffect(()=>{fetch("/api/me").then(r=>r.json()).then(d=>setMe(d.user)).catch(()=>{});},[]);
+  const displayName = me ? (me.name || me.login) : anonName();
+  const idRef = useRef(localStorage.getItem("phys102-presenceId") || Math.random().toString(36).slice(2));
+  useEffect(()=>{localStorage.setItem("phys102-presenceId",idRef.current);let stop=false;
+    async function beat(){try{const r=await fetch("/api/presence",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:idRef.current,name:displayName,avatar:me?.avatar||null,login:me?.login||null})});
+    const d=await r.json();if(!stop)setPresence(d.people||[]);}catch{}}
+    beat();const t=setInterval(beat,5000);return()=>{stop=true;clearInterval(t);};},[displayName,me]);
+  const { checked, toggle, done, total, reset } = useChecklist(me);
   const { dark, toggle: toggleTheme } = useTheme();
   const pct = Math.round((done / total) * 100);
   let flatIndex = -1;
@@ -264,6 +284,23 @@ export default function App() {
                 style={{ width: `${pct}%` }}
               />
             </div>
+            <div className="flex items-center gap-1" title="Studying now">
+              {presence.length===0 && <span className="text-xs font-semibold text-muted dark:text-ash">Just you</span>}
+              {presence.map((p)=>(
+                <span key={p.id} className="flex items-center gap-1 rounded-full bg-sagesoft px-2 py-1 text-xs font-semibold text-sagedeep dark:bg-sagedark dark:text-sagepale">
+                  {p.avatar ? <img src={p.avatar} alt="" className="h-4 w-4 rounded-full" /> : <span className="flex h-4 w-4 items-center justify-center rounded-full bg-sage text-[10px] font-bold text-white">{p.name.replace("Anonymous ","")[0]}</span>}
+                  <span className="hidden sm:inline">{p.name}{p.id===idRef.current?" (you)":""}</span>
+                </span>
+              ))}
+            </div>
+            {me ? (
+              <span className="flex items-center gap-1 text-xs font-semibold">
+                <img src={me.avatar} alt="" className="h-5 w-5 rounded-full" /> {me.login}
+                <a href="/api/auth/logout" className="text-sagedeep underline dark:text-sagelight">Sign out</a>
+              </span>
+            ) : (
+              <a href="/api/auth/login" className="rounded-full border border-sage px-3 py-1.5 text-xs font-bold text-sagedeep transition hover:bg-sagesoft dark:border-sagelight dark:text-sagelight dark:hover:bg-sagedark">Sign in with GitHub</a>
+            )}
             <button
               onClick={toggleTheme}
               aria-label="Toggle dark mode"

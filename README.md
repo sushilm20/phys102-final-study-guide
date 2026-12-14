@@ -40,3 +40,11 @@ npm run build
 ```
 
 React + Vite + Tailwind CSS. Deployed on Vercel.
+
+## Collaborative features (Dec 14, 2026)
+Live presence (anonymous names for guests, GitHub name/avatar when signed in),
+GitHub sign-in, per-user checklist progress — same template as
+math138-final-study-guide. To enable sign-in: create a GitHub OAuth app with
+callback https://phys102-final-study-guide.vercel.app/api/auth/callback, set
+GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET in Vercel env vars, redeploy.
+Anonymous mode works before that.
